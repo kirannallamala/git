@@ -18,7 +18,7 @@
     "EC2SecurityGroup": {
       "Type": "AWS::EC2::SecurityGroup",
       "Properties": {
-        "GroupDescription": "Allow SSH and RDP from 10.0.0.0/26",
+        "GroupDescription": "Allow SSH and RDP from 0.0.0.0/0",
         "VpcId": {
           "Ref": "ExistingVPCId"
         },
@@ -27,7 +27,7 @@
             "IpProtocol": "tcp",
             "FromPort": 22,
             "ToPort": 22,
-            "CidrIp": "10.0.0.0/26",
+            "CidrIp": "0.0.0.0/0",
             "Description": "SSH access"
           },
           {
