@@ -1,0 +1,124 @@
+
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Create EC2 instance and S3 bucket using existing VPC and Subnet",
+
+  "Parameters": {
+    "ExistingVPCId": {
+      "Type": "AWS::EC2::VPC::Id",
+      "Description": "Select existing VPC"
+    },
+    "ExistingSubnetId": {
+      "Type": "AWS::EC2::Subnet::Id",
+      "Description": "Select existing subnet"
+    }
+  },
+
+  "Resources": {
+    "EC2SecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Allow SSH and RDP from 0.0.0.0/0",
+        "VpcId": {
+          "Ref": "ExistingVPCId"
+        },
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIp": "0.0.0.0/0",
+            "Description": "SSH access"
+          },
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 3389,
+            "ToPort": 3389,
+            "CidrIp": "10.0.0.0/26",
+            "Description": "RDP access"
+          }
+        ]
+      }
+    },
+
+    "EC2Instance": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "ImageId": "ami-03131b864b200af53",
+        "InstanceType": "t3.micro",
+        "KeyName": "kiran-ppk",
+        "SubnetId": {
+          "Ref": "ExistingSubnetId"
+        },
+        "SecurityGroupIds": [
+          {
+            "Ref": "EC2SecurityGroup"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Kiran-EC2"
+          }
+        ]
+      }
+    },
+
+    "S3Bucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "kiran-s3-bucket0909"
+          }
+        ]
+      }
+    }
+  },
+
+  "Outputs": {
+    "EC2InstanceId": {
+      "Description": "Created EC2 Instance ID",
+      "Value": {
+        "Ref": "EC2Instance"
+      }
+    },
+    "SecurityGroupId": {
+      "Description": "Created Security Group ID",
+      "Value": {
+        "Ref": "EC2SecurityGroup"
+      }
+    },
+    "S3BucketName": {
+      "Description": "Created S3 Bucket Name",
+      "Value": {
+        "Ref": "S3Bucket"
+      }
+    },
+    "EC2PrivateIP": {
+      "Description": "EC2 Private IP Address",
+      "Value": {
+        "Fn::GetAtt": [
+          "EC2Instance",
+          "PrivateIp"
+        ]
+      }
+    }
+  }
+}
