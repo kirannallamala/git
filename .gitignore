@@ -1,0 +1,18 @@
+# AWS credentials
+.aws/
+credentials
+
+# Private keys
+*.pem
+*.ppk
+
+# Environment files
+.env
+
+# Terraform files (if used later)
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# VS Code settings
+.vscode/
