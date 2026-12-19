@@ -124,15 +124,6 @@
         ]
       }
     },
-    "EC2PublicIP": {
-      "Description": "Public IP address, if assigned by the subnet/network configuration",
-      "Value": {
-        "Fn::GetAtt": [
-          "EC2Instance",
-          "PublicIp"
-        ]
-      }
-    },
     "S3BucketName": {
       "Description": "Created S3 bucket name",
       "Value": {
