@@ -1,0 +1,143 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Deploy an EC2 instance in an existing Mumbai VPC subnet and create a private encrypted S3 bucket.",
+  "Parameters": {
+    "ExistingSubnetId": {
+      "Type": "AWS::EC2::Subnet::Id",
+      "Default": "subnet-04a7ec852ac52379e",
+      "Description": "Existing subnet in VPC vpc-0b2cfcfbb3c2a47a9"
+    },
+    "ExistingSecurityGroupId": {
+      "Type": "AWS::EC2::SecurityGroup::Id",
+      "Default": "sg-07a30cd477f1cf674",
+      "Description": "Existing security group (must belong to the same VPC as the subnet)"
+    },
+    "KeyName": {
+      "Type": "AWS::EC2::KeyPair::KeyName",
+      "Description": "Select an existing EC2 key pair in ap-south-1"
+    },
+    "InstanceType": {
+      "Type": "String",
+      "Default": "t3.micro",
+      "AllowedValues": [
+        "t3.micro",
+        "t3.small",
+        "t2.micro"
+      ],
+      "Description": "EC2 instance type"
+    }
+  },
+  "Resources": {
+    "EC2Instance": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "ImageId": "ami-0d95ab50794462f60",
+        "InstanceType": {
+          "Ref": "InstanceType"
+        },
+        "KeyName": {
+          "Ref": "KeyName"
+        },
+        "SubnetId": {
+          "Ref": "ExistingSubnetId"
+        },
+        "SecurityGroupIds": [
+          {
+            "Ref": "ExistingSecurityGroupId"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Saipriya-EC2"
+          },
+          {
+            "Key": "Project",
+            "Value": "EC2-S3-CloudFormation"
+          }
+        ]
+      }
+    },
+    "S3Bucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Saipriya-S3-Bucket"
+          },
+          {
+            "Key": "Project",
+            "Value": "EC2-S3-CloudFormation"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "VPCUsed": {
+      "Description": "VPC containing the selected subnet",
+      "Value": "vpc-0b2cfcfbb3c2a47a9"
+    },
+    "SubnetUsed": {
+      "Description": "Existing subnet used by EC2",
+      "Value": {
+        "Ref": "ExistingSubnetId"
+      }
+    },
+    "SecurityGroupUsed": {
+      "Description": "Existing security group attached to EC2",
+      "Value": {
+        "Ref": "ExistingSecurityGroupId"
+      }
+    },
+    "EC2InstanceId": {
+      "Description": "Created EC2 instance ID",
+      "Value": {
+        "Ref": "EC2Instance"
+      }
+    },
+    "EC2PrivateIP": {
+      "Description": "Private IP address of EC2",
+      "Value": {
+        "Fn::GetAtt": [
+          "EC2Instance",
+          "PrivateIp"
+        ]
+      }
+    },
+    "EC2PublicIP": {
+      "Description": "Public IP address, if assigned by the subnet/network configuration",
+      "Value": {
+        "Fn::GetAtt": [
+          "EC2Instance",
+          "PublicIp"
+        ]
+      }
+    },
+    "S3BucketName": {
+      "Description": "Created S3 bucket name",
+      "Value": {
+        "Ref": "S3Bucket"
+      }
+    }
+  }
+}
